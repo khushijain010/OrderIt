@@ -1,94 +1,75 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
-    <div class="container-fluid navbar-height">
-        <% if (currentPage==='login' ){ %>
-            <a class="navbar-brand" href="/">OrderIt</a>
-            <a class="navbar-brand" href="#">LOGIN PAGE</a>
-            <% } else if (currentPage==='signup' ){ %>
-                <a class="navbar-brand" href="/">OrderIt</a>
-                <a class="navbar-brand" href="#">SIGNUP PAGE</a>
-                <% } else { %>
-                <a class="navbar-brand" href="#">OrderIt</a>
-                </div>
-                <div class="buttons d-flex text-nowrap gap-4 w-75 justify-content-end me-2 navbar-height">
-                <% if (user.user_role==="customer" ){ %>
-                    <% if (currentPage==='home' ){ %>
-                                <form action="/cart">
-                                    <button type="submit" class="btn btn-outline-primary d-flex navbar-height">Your Cart</button>
-                                </form>
-                                <form action="/categories">
-                                    <button type="submit" class="btn btn-outline-warning navbar-height">Categories Section</button>
-                                </form>
-                                <form action="/past-orders">
-                                    <button type="submit" class="btn btn-outline-success navbar-height">Past - Orders</button>
-                                </form>
-                                <form action="/orders">
-                                    <button type="submit" class="btn btn-outline-info navbar-height">Your Ongoing Orders</button>
-                                </form>
-                    <% } else {%>
-                        <form action="/home">
-                            <button type="submit" class="btn btn-outline-primary navbar-height">Home</button>
-                        </form>
-                    <% } %>
-                    <% if (currentPage === "order"){ %>
-                        <form action="/orders">
-                            <button type="submit" class="btn btn-outline-info navbar-height">Back</button>
-                        </form>
-                    <% } %>
-                <% } else if (user.user_role === 'chef'){ %>
-                    <% if (currentPage === 'home'){ %>
-                        <form action="/past-orders">
-                            <button type="submit" class="btn btn-outline-success navbar-height">Past - Orders</button>
-                        </form>
-                        <form action="/add-food">
-                            <button type="submit" class="btn btn-outline-info">Add Food</button>
-                        </form>
-                        <form action="/categories">
-                            <button type="submit" class="btn btn-outline-warning">Categories Section</button>
-                        </form>
-                        <%} else if (currentPage === 'categories'){ %>
-                        <form action="/home">
-                            <button type="submit" class="btn btn-outline-primary">Home</button>
-                        </form>
-                        <form action="/add-food">
-                            <button type="submit" class="btn btn-outline-info">Add Food</button>
-                        </form>
+<nav class="bg-white border-b border-stone-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            
+            <div class="flex-shrink-0 flex items-center gap-4">
+                <a class="text-xl font-bold tracking-tighter text-stone-900 hover:text-stone-700 transition-colors" href="/">
+                    OrderIt
+                </a>
+                
+                <% if (currentPage === 'login'){ %>
+                    <span class="text-sm font-medium text-stone-400">/ Login</span>
+                <% } else if (currentPage === 'signup'){ %>
+                    <span class="text-sm font-medium text-stone-400">/ Signup</span>
+                <% } %>
+            </div>
+
+            <% if (user) { %>
+                <div class="flex items-center gap-3 overflow-x-auto">
+                    
+                    <% if (user.user_role === "customer" ){ %>
+                        <% if (currentPage === 'home'){ %>
+                            <form action="/cart"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Your Cart</button></form>
+                            <form action="/categories"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Categories</button></form>
+                            <form action="/past-orders"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Past Orders</button></form>
+                            <form action="/orders"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white transition-colors bg-stone-900 rounded-md shadow-sm hover:bg-stone-800">Ongoing Orders</button></form>
                         <% } else { %>
-                        <form action="/home">
-                            <button type="submit" class="btn btn-outline-primary">Home</button>
-                        </form>
+                            <form action="/home"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Home</button></form>
                         <% } %>
-                <% } else if (user.user_role === 'admin'){ %>
-                    <% if (currentPage === 'admin' ){ %>
-                        <form action="/all-payments">
-                            <button type="submit" class="btn btn-outline-success">Payments</button>
-                        </form>
-                        <form action="/add-food">
-                            <button type="submit" class="btn btn-outline-primary">Add Food</button>
-                        </form>
-                        <form action="/categories">
-                            <button type="submit" class="btn btn-outline-warning">Categories Section</button>
-                        </form>
-                        <form action="/all-orders">
-                            <button type="submit" class="btn btn-outline-info">All Orders</button>
-                        </form>
-                        <form action="/users">
-                            <button type="submit" class="btn btn-outline-light">All Users</button>
-                        </form>
-                    <% } else { %>
-                        <form action="/admin">
-                            <button type="submit" class="btn btn-outline-success">Admin Panel</button>
-                        </form>
-                    <% } %>
-                    <% if (currentPage === 'edit-user'){ %>
-                        <form action="/users">
-                            <button type="submit" class="btn btn-outline-secondary">Back to Users</button>
-                        </form> 
+                        <% if (currentPage === "order"){ %>
+                            <form action="/orders"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Back</button></form>
+                        <% } %>
+                        
+                    <% } else if (user.user_role === 'chef'){ %>
+                        <% if (currentPage === 'home'){ %>
+                            <form action="/past-orders"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Past Orders</button></form>
+                            <form action="/add-food"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Add Food</button></form>
+                            <form action="/categories"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Categories</button></form>
+                        <% } else if (currentPage === 'categories'){ %>
+                            <form action="/home"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Home</button></form>
+                            <form action="/add-food"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Add Food</button></form>
+                        <% } else { %>
+                            <form action="/home"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Home</button></form>
+                        <% } %>
+                        
+                    <% } else if (user.user_role === 'admin'){ %>
+                        <% if (currentPage === 'admin' ){ %>
+                            <form action="/all-payments"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Payments</button></form>
+                            <form action="/add-food"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Add Food</button></form>
+                            <form action="/categories"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Categories</button></form>
+                            <form action="/all-orders"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">All Orders</button></form>
+                            <form action="/users"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">All Users</button></form>
+                        <% } else { %>
+                            <form action="/admin"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Admin Panel</button></form>
+                        <% } %>
+                        <% if (currentPage === 'edit-user'){ %>
+                            <form action="/users"><button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-colors border border-stone-200 rounded-md shadow-sm hover:bg-stone-100 hover:text-stone-900">Back to Users</button></form>
+                        <% } %>
                     <% } %>
 
-                <% } %>
-                <form action="/api/logout" method="POST">
-                    <button type="submit" class="btn btn-outline-danger">Logout</button>
-                </form>
-            </div>
-        <% } %>
+                    <div class="h-6 w-px bg-stone-200 mx-1"></div>
+                    <form action="/api/logout" method="POST">
+                        <button type="submit" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-red-600 transition-colors border border-red-200 rounded-md shadow-sm hover:bg-red-50 hover:text-red-700">
+                            Logout
+                        </button>
+                    </form>
+                </div>
+            <% } else if (currentPage !== 'login' && currentPage !== 'signup' && currentPage !== '') { %>
+                <div class="flex items-center">
+                    <a href="/login" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white transition-colors bg-stone-900 rounded-md shadow-sm hover:bg-stone-800">Log In</a>
+                </div>
+            <% } %>
+            
+        </div>
+    </div>
 </nav>

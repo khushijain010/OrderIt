@@ -3,12 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error</title>
+    <link rel="stylesheet" href="/output.css">
+    <title>Error - OrderIt</title>
 </head>
-<body>
-    <h1><%= error.status %></h1>
-    <h2><%= error.message %></h2>
-    <p>Sorry, something went wrong. Please try again later.</p>
-    <a href="/">Back to home</a>
+<body class="bg-stone-50 text-stone-900 font-sans antialiased min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-md w-full text-center space-y-6 bg-white p-10 rounded-2xl border border-stone-200 shadow-sm">
+        <h1 class="text-6xl font-black text-stone-200"><%= locals.error ? error.status : '500' %></h1>
+        <h2 class="text-xl font-bold text-stone-900"><%= locals.error ? error.message : 'Internal Server Error' %></h2>
+        <p class="text-stone-500 text-sm">Sorry, something went wrong processing your request. Please try again later.</p>
+        <div class="pt-4"><a href="/" class="inline-block py-2.5 px-6 bg-stone-900 text-white rounded-md font-medium hover:bg-stone-800 transition-colors text-sm">Return Home</a></div>
+    </div>
 </body>
 </html>

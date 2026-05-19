@@ -3,53 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/output.css">
     <title>Payment - OrderIt</title>
 </head>
-<body class="warm-gradient">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="#">OrderIt</a>
-            <div class="buttons d-flex gap-4">
-                <form action="/home">
-                    <button type="submit" class="btn btn-outline-primary">Home</button>
-                </form>
-                <form action="/api/logout" method="POST">
-                    <button type="submit" class="btn btn-outline-danger">Logout</button>
-                </form>
-            </div>
+<body class="bg-stone-50 text-stone-900 font-sans antialiased min-h-screen flex flex-col">
+    <%- include('partials/navbar') %>
+    <main class="flex-grow container mx-auto px-4 py-10 max-w-4xl">
+        <div class="mb-10 text-center border-b border-stone-200 pb-6">
+            <h1 class="text-3xl font-bold tracking-tight text-stone-900">Payments</h1>
+            <p class="mt-2 text-sm text-stone-500">Payments appear here after admin approval.</p>
         </div>
-    </nav>
-    <div class="h1 fw-bolder text-center mt-5">Payments</div>
-    <div class="text-primary h5 fw-bolder text-center">Your payments will show up after your order   has been approved by admin!</div>
-    <div class="payments container d-flex flex-column p-5 row-gap-4">
-        <% payments.forEach( payment =>{ %>
-            <div class="card card w-80 p-5 bg-secondary bg-opacity-10 blur-card">
-                <div>
-                    Payment #<%= payment.id %>
+        <div class="grid gap-6 sm:grid-cols-2">
+            <% payments.forEach( payment =>{ %>
+                <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-sm flex flex-col">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span class="text-xs font-bold text-stone-400 uppercase tracking-wider">Payment #<%= payment.id %></span>
+                            <p class="text-sm font-medium text-stone-600 mt-1">Order ID: <%= payment.order_id %></p>
+                        </div>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold <%= payment.payment_status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800' %> capitalize"><%= payment.payment_status %></span>
+                    </div>
+                    <div class="text-2xl font-bold text-stone-900 mb-6">₹<%= payment.Total_amount %></div>
+                    <div class="mt-auto pt-4 border-t border-stone-100">
+                        <% if(payment.payment_status === "pending"){ %>
+                            <form action="/payment-done/<%= payment.id %>" method="POST">
+                                <button type="submit" class="w-full py-2 bg-stone-900 text-white rounded-md text-sm font-medium hover:bg-stone-800 transition-colors">Mark Payment as Done</button>
+                            </form>
+                        <% } else { %>
+                            <button disabled class="w-full py-2 bg-stone-100 text-stone-400 rounded-md text-sm font-medium cursor-not-allowed">Completed</button>
+                        <% } %>
+                    </div>
                 </div>
-                <div>
-                    Order - ID : <%= payment.order_id %>
-                </div>
-                <div>
-                    Total Amount : ₹<%= payment.Total_amount %>
-                </div>
-                <% if(payment.payment_status === "pending"){ %>
-                <div>
-                    Payment status : <span class="text-danger fw-bolder"><%= payment.payment_status %></span>
-                </div>
-                <form action="/payment-done/<%= payment.id %>" method="POST">
-                    <button type="submit" class="btn btn-success">
-                        Mark Payment as done!
-                    </button>
-                </form>
-                <% } else { %>
-                <div>
-                    Payment status : <span class="text-success fw-bolder"><%= payment.payment_status %></span>
-                </div>
-                <% } %>
-            </div>
-        <% }) %>
-    </div>
+            <% }) %>
+        </div>
+    </main>
 </body>
 </html>

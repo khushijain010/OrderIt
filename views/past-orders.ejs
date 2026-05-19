@@ -1,50 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
-    <title>order - OrderIt</title>
+    <link rel="stylesheet" href="/output.css">
+    <title>Past Orders - OrderIt</title>
 </head>
-
-<body class="warm-gradient">
+<body class="bg-stone-50 text-stone-900 font-sans antialiased min-h-screen flex flex-col">
     <%- include('partials/navbar') %>
-    <div class="h1 fw-bolder text-center mt-5">Past - Orders</div>
-    <% if(orders.length> 0){ %>
-        <div class="orders container d-flex flex-column p-5 row-gap-4">
-            <% let i=0; %>
-            <% orders.forEach( order=>{ %>
-                <div class="card card w-80 p-5 bg-secondary bg-opacity-10 blur-card">
-                    <div>
-                        Order #<%= order.id %>
-                    </div>
-                    <div>
-                        Payment ID: <%= payments[i].id %>
-                    </div>
-                    <div>
-                        Total Amount Paid: ₹<%= payments[i].Total_amount %>
-                    </div>
-                    <div class="d-flex gap-2 mt-3">
-                        <form action="/order/items/<%= orders[i].id %>">
-                            <button type="submit" class="btn btn-info">View Items</button>
-                        </form>
-                        <form action="/order/payment/<%= orders[i].id %>">
-                            <button type="submit" class="btn btn-secondary">Payment Details</button>
-                        </form>
-                        <form action="/order/bill/<%= orders[i].id %>">
-                            <button type="submit" class="btn btn-warning">View Bill</button>
-                        </form>
-                    </div>
-                </div>
-                <% ++i %>
-            <% }) %>
+    <main class="flex-grow container mx-auto px-4 py-10 max-w-4xl">
+        <div class="mb-10 border-b border-stone-200 pb-6">
+            <h1 class="text-3xl font-bold tracking-tight text-stone-900">Past Orders</h1>
         </div>
-        <% } else { %>
-            <div class="h1 fw-bolder text-center mt-5">
-                No past orders found!
+        <% if(orders.length > 0){ %>
+            <div class="space-y-4">
+                <% let i=0; %>
+                <% orders.forEach( order=>{ %>
+                    <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div>
+                            <span class="text-xs font-bold text-stone-400 uppercase tracking-wider block mb-1">Order #<%= order.id %></span>
+                            <p class="text-sm font-medium text-stone-600">Payment ID: <%= payments[i].id %></p>
+                            <p class="text-lg font-bold text-stone-900 mt-1">Paid: ₹<%= payments[i].Total_amount %></p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <form action="/order/items/<%= orders[i].id %>"><button type="submit" class="px-4 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-300 rounded-md shadow-sm hover:bg-stone-50 transition-colors">View Items</button></form>
+                            <form action="/order/payment/<%= orders[i].id %>"><button type="submit" class="px-4 py-2 text-sm font-medium text-stone-700 bg-white border border-stone-300 rounded-md shadow-sm hover:bg-stone-50 transition-colors">Payment Details</button></form>
+                            <form action="/order/bill/<%= orders[i].id %>"><button type="submit" class="px-4 py-2 text-sm font-medium text-stone-900 bg-stone-100 border border-stone-200 rounded-md shadow-sm hover:bg-stone-200 transition-colors">View Bill</button></form>
+                        </div>
+                    </div>
+                    <% ++i %>
+                <% }) %>
             </div>
-            <% } %>
+        <% } else { %>
+            <div class="text-center py-20 bg-white border border-stone-200 rounded-2xl shadow-sm"><h2 class="text-xl font-medium text-stone-500">No past orders found.</h2></div>
+        <% } %>
+    </main>
 </body>
-
 </html>

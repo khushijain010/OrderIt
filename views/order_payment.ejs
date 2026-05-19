@@ -3,42 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../../style.css">
-    <title>Orders - OrderIt</title>
+    <link rel="stylesheet" href="/output.css">
+    <title>Payment Detail - OrderIt</title>
 </head>
-<body class="warm-gradient">
+<body class="bg-stone-50 text-stone-900 font-sans antialiased min-h-screen flex flex-col">
     <%- include('partials/navbar') %>
-    <% if(payment){ %>
-    <div class="h1 fw-bolder text-center mt-5">
-        Payment Details for Order # <%= orderId %>!
-    </div>
-    <div class="payment-details d-flex flex-column align-items-center justify-content-center w-100 m-0 flex-wrap gap-4 mx-auto mt-5">
-        <div class="card w-100 p-5 bg-secondary bg-opacity-10 blur-card container row-gap-2">
-            <div>
-                Payment ID: <%= payment.id %>
-            </div>
-            <div>
-                Order ID: <%= payment.order_id %>
-            </div>
-            <div>
-                Amount to be Paid: ₹<%= payment.Total_amount %>
-            </div>
-            <div>
-                Payment Status: <span class="fw-bolder border border-3 border-primary rounded"><%= payment.payment_status %></span>
+    <main class="flex-grow flex items-center justify-center p-4">
+        <% if(locals.payment){ %>
+        <div class="w-full max-w-md bg-white rounded-xl shadow-sm border border-stone-200 p-8 text-center">
+            <h1 class="text-2xl font-bold tracking-tight mb-2">Payment Details</h1>
+            <p class="text-sm text-stone-500 mb-8">For Order #<%= locals.orderId %></p>
+            <div class="space-y-4 text-sm text-stone-700 mb-8 text-left bg-stone-50 p-4 rounded-lg border border-stone-100">
+                <div class="flex justify-between"><span class="font-medium text-stone-500">Payment ID</span> <span><%= payment.id %></span></div>
+                <div class="flex justify-between"><span class="font-medium text-stone-500">Amount</span> <span class="font-bold text-stone-900 text-base">₹<%= payment.Total_amount %></span></div>
+                <div class="flex justify-between"><span class="font-medium text-stone-500">Status</span> <span class="capitalize font-semibold <%= payment.payment_status === 'pending' ? 'text-amber-600' : 'text-green-600' %>"><%= payment.payment_status %></span></div>
             </div>
             <% if (payment.payment_status === "pending"){ %>
-            <form action="/payment-done/<%= payment.id %>" method="post">
-                <button class="btn btn-success">Make payment</button>
-            </form>
+                <form action="/payment-done/<%= payment.id %>" method="post"><button class="w-full py-3 bg-stone-900 text-white rounded-md font-medium hover:bg-stone-800 transition-colors">Complete Payment</button></form>
             <% } else { %>
-            <div class="text-success fw-bolder h3">Payment Completed!</div>
+                <div class="py-3 bg-green-50 text-green-700 border border-green-200 rounded-md font-bold">Payment Completed ✓</div>
             <% } %>
         </div>
-    </div>
-    <% } else { %>
-    <div class="h1 fw-bolder text-center mt-5">
-        No payment details found for Order # <%= orderId %>!
-    </div>
-    <% } %>
+        <% } else { %>
+            <div class="text-center py-10"><h2 class="text-xl font-medium text-stone-500">No payment details found for Order #<%= locals.orderId %></h2></div>
+        <% } %>
+    </main>
 </body>
 </html>

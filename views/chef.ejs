@@ -3,122 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/output.css">
     <title>Chef Home - OrderIt</title>
 </head>
-<body class="warm-gradient">
+<body class="bg-stone-50 text-stone-900 font-sans antialiased min-h-screen flex flex-col">
     <%- include('partials/navbar') %>
-    <div class="order-list container d-flex justify-content-center align-items-center w-100 m-0 flex-wrap gap-4 mx-auto">
+    <main class="flex-grow container mx-auto px-4 py-10 max-w-6xl">
+        <div class="mb-10 border-b border-stone-200 pb-6"><h1 class="text-3xl font-bold tracking-tight text-stone-900">Kitchen Dashboard</h1></div>
         <% if(orders.length !==0 && payments.length !== 0){ %>
-            <div class="h1 fw-bolder">Orders!</div>
-        <% let i=0; %>
-        <% orders.forEach(order =>{ %>
-            <% if (order.current_status === "accepted") { %>
-            <div class="card w-100 p-5 bg-secondary bg-opacity-10 blur-card row-gap-2">
-                <div>
-                    Order-id : <%= order.id %>
-                </div>
-                <div>
-                    Customer-id: <%= order.customer_id %>
-                </div>
-                <div>
-                    Table Number : <%= order.table_number %>
-                </div>
-                <div>
-                    Specific Instructions : <%= order.instructions %>
-                </div>
-                <div>
-                    STATUS : <span class="fw-bolder border border-3 border-primary rounded"> <%= order.current_status %> </span>
-                </div>
-                <div>
-                    Payment Status : <span class="fw-bolder border border-3 border-primary rounded"> <%= payments[i].payment_status %> </span>
-                </div>
-                <div>
-                    <form action="/api/order-done/<%= order.id %>" method="POST">
-                        <% if(order.current_status === "delivered"){ %>
-                        <a class="btn btn-secondary">Delivered!</a>
-                        <% }else if (payments[i].payment_status === "completed") { %>
-                        <button type="submit" class="btn btn-success">Mark as Done!</button>
-                        <% } %>   
-                    </form>
-                </div>
+            <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <% ['accepted', 'pending', 'delivered'].forEach(statusGroup => { %>
+                    <% let idx=0; orders.forEach(order =>{ %>
+                        <% if (order.current_status === statusGroup) { %>
+                            <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-sm flex flex-col">
+                                <div class="flex justify-between items-start mb-4">
+                                    <span class="text-xs font-bold text-stone-400 uppercase tracking-wider">Order #<%= order.id %></span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium <%= statusGroup === 'delivered' ? 'bg-green-100 text-green-800' : (statusGroup === 'accepted' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800') %> capitalize"><%= order.current_status %></span>
+                                </div>
+                                <div class="text-sm text-stone-600 space-y-2 mb-4">
+                                    <p>Table: <span class="text-stone-900 font-bold text-lg"><%= order.table_number %></span></p>
+                                    <p>Customer ID: <span class="font-medium"><%= order.customer_id %></span></p>
+                                    <p>Payment: <span class="font-medium capitalize text-stone-500"><%= payments[idx].payment_status %></span></p>
+                                </div>
+                                <div class="mb-6 bg-stone-50 p-3 rounded-md border border-stone-100">
+                                    <p class="text-xs text-stone-400 uppercase tracking-wider font-semibold mb-1">Instructions</p>
+                                    <p class="text-sm text-stone-700"><%= order.instructions || 'None' %></p>
+                                </div>
+                                <div class="mt-auto pt-4 border-t border-stone-100">
+                                    <form action="/api/order-done/<%= order.id %>" method="POST">
+                                        <% if(order.current_status === "delivered"){ %>
+                                            <button disabled class="w-full py-2 bg-stone-100 text-stone-400 rounded-md text-sm font-medium cursor-not-allowed">Delivered</button>
+                                        <% }else if (payments[idx].payment_status === "completed") { %>
+                                            <button type="submit" class="w-full py-2 bg-stone-900 text-white rounded-md text-sm font-medium hover:bg-stone-800 transition-colors">Mark as Done</button>
+                                        <% } else { %>
+                                            <button disabled class="w-full py-2 bg-stone-50 text-stone-400 border border-stone-200 rounded-md text-sm font-medium cursor-not-allowed">Awaiting Payment</button>
+                                        <% } %>   
+                                    </form>
+                                </div>
+                            </div>
+                        <% } %>
+                        <% idx++; %>
+                    <% }) %>
+                <% }) %>
             </div>
-        <% i++; %>
-        <% } %>
-        <% }) %>
-        <% let j=0; %>
-        <% orders.forEach(order =>{ %>
-            <% if (order.current_status === "pending") { %>
-            <div class="card w-100 p-5 bg-secondary bg-opacity-10 blur-card row-gap-2">
-                <div>
-                    Order-id : <%= order.id %>
-                </div>
-                <div>
-                    Customer-id: <%= order.customer_id %>
-                </div>
-                <div>
-                    Table Number : <%= order.table_number %>
-                </div>
-                <div>
-                    Specific Instructions : <%= order.instructions %>
-                </div>
-                <div>
-                    STATUS : <span class="fw-bolder border border-3 border-primary rounded"> <%= order.current_status %> </span>
-                </div>
-                <div>
-                    Payment Status : <span class="fw-bolder border border-3 border-primary rounded"> <%= payments[j].payment_status %> </span>
-                </div>
-                <div>
-                    <form action="/api/order-done/<%= order.id %>" method="POST">
-                        <% if(order.current_status === "delivered"){ %>
-                        <a class="btn btn-secondary">Delivered!</a>
-                        <% }else if (payments[j].payment_status === "completed") { %>
-                        <button type="submit" class="btn btn-success">Mark as Done!</button>
-                        <% } %>   
-                    </form>
-                </div>
-            </div>
-        <% j++; %>
-        <% } %>
-        <% }) %>
-        <% let k=0; %>
-        <% orders.forEach(order =>{ %>
-            <% if (order.current_status === "delivered") { %>
-            <div class="card w-100 p-5 bg-secondary bg-opacity-10 blur-card row-gap-2">
-                <div>
-                    Order-id : <%= order.id %>
-                </div>
-                <div>
-                    Customer-id: <%= order.customer_id %>
-                </div>
-                <div>
-                    Table Number : <%= order.table_number %>
-                </div>
-                <div>
-                    Specific Instructions : <%= order.instructions %>
-                </div>
-                <div>
-                    STATUS : <span class="fw-bolder border border-3 border-primary rounded"> <%= order.current_status %> </span>
-                </div>
-                <div>
-                    Payment Status : <span class="fw-bolder border border-3 border-primary rounded"> <%= payments[k].payment_status %> </span>
-                </div>
-                <div>
-                    <form action="/api/order-done/<%= order.id %>" method="POST">
-                        <% if(order.current_status === "delivered"){ %>
-                        <a class="btn btn-secondary">Delivered!</a>
-                        <% }else if (payments[k].payment_status === "completed") { %>
-                        <button type="submit" class="btn btn-success">Mark as Done!</button>
-                        <% } %>   
-                    </form>
-                </div>
-            </div>
-        <% k++; %>
-        <% } %>
-        <% }) %>
         <% } else { %>
-            <div class="h2 fw-bolder">No Orders Yet!</div>
+            <div class="text-center py-20 bg-white border border-stone-200 rounded-2xl shadow-sm"><h2 class="text-xl font-medium text-stone-500">No Orders Yet in the Kitchen.</h2></div>
         <% } %>
-    </div>
+    </main>
 </body>
 </html>

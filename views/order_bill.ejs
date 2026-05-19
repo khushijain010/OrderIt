@@ -3,35 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../../style.css">
-    <title>Orders - OrderIt</title>
+    <link rel="stylesheet" href="/output.css">
+    <title>Bill - OrderIt</title>
 </head>
-<body class="warm-gradient">
+<body class="bg-stone-50 text-stone-900 font-sans antialiased min-h-screen flex flex-col">
     <%- include('partials/navbar') %>
-    <% if(payment){ %>
-    <div class="h1 fw-bolder text-center mt-5">
-        Bill Details for Order # <%= orderId %>!
-    </div>
-    <div class="payment-details d-flex flex-column align-items-center justify-content-center w-100 m-0 flex-wrap gap-4 mx-auto mt-5">
-        <div class="card w-100 p-5 bg-secondary bg-opacity-10 blur-card container row-gap-2">
-            <div>
-                Payment ID: <%= payment.id %>
+    <main class="flex-grow flex items-center justify-center p-4">
+        <% if(locals.payment){ %>
+        <div class="w-full max-w-md bg-white rounded-xl shadow-sm border border-stone-200 p-8">
+            <div class="text-center mb-8 border-b border-stone-100 pb-6">
+                <h1 class="text-2xl font-bold tracking-tight text-stone-900">Official Receipt</h1>
+                <p class="text-sm text-stone-500 mt-1">Order #<%= locals.orderId %></p>
             </div>
-            <div>
-                Order ID: <%= payment.order_id %>
+            <div class="space-y-4 text-sm text-stone-700">
+                <div class="flex justify-between border-b border-stone-100 pb-2"><span class="text-stone-500">Receipt No.</span> <span class="font-medium"><%= payment.id %></span></div>
+                <div class="flex justify-between border-b border-stone-100 pb-2"><span class="text-stone-500">Status</span> <span class="capitalize font-medium text-green-600"><%= payment.payment_status %></span></div>
+                <div class="flex justify-between pt-4"><span class="font-bold text-stone-900 text-lg">Total Paid</span> <span class="font-bold text-stone-900 text-xl">₹<%= payment.Total_amount %></span></div>
             </div>
-            <div>
-                Amount Paid: ₹<%= payment.Total_amount %>
-            </div>
-            <div>
-                Payment Status: <span class="fw-bolder border border-3 border-primary rounded"><%= payment.payment_status %></span>
-            </div>
+            <div class="mt-8 text-center text-xs text-stone-400">Thank you for ordering with OrderIt!</div>
         </div>
-    </div>
-    <% } else { %>
-    <div class="h1 fw-bolder text-center mt-5">
-        No payment details found for Order # <%= orderId %>!
-    </div>
-    <% } %>
+        <% } else { %>
+            <div class="text-center py-10"><h2 class="text-xl font-medium text-stone-500">No bill details found.</h2></div>
+        <% } %>
+    </main>
 </body>
 </html>

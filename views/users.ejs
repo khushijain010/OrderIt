@@ -3,37 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <% if(extra){ %>
-        <link rel="stylesheet" href="../style.css">
-    <% }else{ %>
-        <link rel="stylesheet" href="style.css">
-        <% } %>
+    <link rel="stylesheet" href="<%= locals.extra ? '../output.css' : '/output.css' %>">
     <title>Users - OrderIt</title>
 </head>
-<body class="black-gradient">
+<body class="bg-stone-50 text-stone-900 font-sans antialiased min-h-screen flex flex-col">
     <%- include('partials/navbar') %>
-    <% if (users.length > 0){ %>
-    <div class="info container d-flex justify-content-center align-items-center w-100 m-0 flex-wrap gap-4 mx-auto">   
-        <% users.forEach(user =>{ %>
-            <div class="card w-100 p-5 bg-secondary bg-opacity-10 blur-card text-success">
-                <div class="title text-center">
-                    <div class="h1 fw-bolder">User #<%= user.id %></div>
-                    <div class="h4">User ID : <%= user.username %> </div>
-                    <div class="h4">Email : <%= user.email %></div>
-                    <div class="h4">Role : <%= user.user_role %></div>
-                    <div class="h4">Contact no. : "<%= user.mobile_number %>"</div>
-                </div>
-                <form action="/api/delete-user/<%= user.id %>" method="POST">
-                    <button type="submit" class="btn btn-outline-danger">Delete</button>
-                    <a href="/edit-user/<%= user.id %>" class="btn btn-outline-info ">Edit</a>
-                </form>
+    <main class="flex-grow container mx-auto px-4 py-10 max-w-6xl">
+        <div class="mb-10 border-b border-stone-200 pb-6"><h1 class="text-3xl font-bold tracking-tight text-stone-900">Manage Users</h1></div>
+        <% if (users.length > 0){ %>
+            <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">   
+                <% users.forEach(user =>{ %>
+                    <div class="bg-white rounded-xl border border-stone-200 p-6 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-xs font-bold text-stone-400 uppercase tracking-wider">User #<%= user.id %></span>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-stone-100 text-stone-800 capitalize"><%= user.user_role %></span>
+                        </div>
+                        <h2 class="text-xl font-bold text-stone-900 mb-1"><%= user.username %></h2>
+                        <div class="text-sm text-stone-500 space-y-1 mb-6">
+                            <p>Email: <span class="text-stone-700 font-medium"><%= user.email %></span></p>
+                            <p>Phone: <span class="text-stone-700 font-medium"><%= user.mobile_number %></span></p>
+                        </div>
+                        <div class="mt-auto pt-4 border-t border-stone-100 flex gap-2">
+                            <form action="/api/delete-user/<%= user.id %>" method="POST" class="flex-1"><button type="submit" class="w-full py-2 text-sm font-medium text-red-600 bg-white border border-red-200 rounded-md hover:bg-red-50 transition-colors">Delete</button></form>
+                            <a href="/edit-user/<%= user.id %>" class="flex-1 text-center py-2 text-sm font-medium text-stone-700 bg-stone-100 border border-stone-200 rounded-md hover:bg-stone-200 transition-colors">Edit</a>
+                        </div>
+                    </div>
+                <% }); %> 
             </div>
-        <% }); %> 
-      <% } else { %>
-        <div class="alert alert-warning w-100 text-center" role="alert">
-            No users found!
-        </div> 
+        <% } else { %>
+            <div class="bg-amber-50 text-amber-700 p-4 rounded-md text-center text-sm font-medium border border-amber-200">No users found!</div> 
         <% } %> 
-    </div>
+    </main>
 </body>
 </html>
