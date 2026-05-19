@@ -200,6 +200,11 @@
   min-height: 100vh;
 }
 
+.black-gradient{
+  background: linear-gradient(135deg, #000000 0%, #2a2828 50% , #000000 100%);
+  min-height: 100vh;
+}
+
 .blur-card{
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -207,6 +212,10 @@
 
 .input-color{
   background: linear-gradient(135deg, #ffecd2 0%, #dcc8b4 100%);
+}
+
+.input-color-2{
+  background: linear-gradient(135deg, #b7adad 0%, #ffecd2 , #b7adad 100%);
 }
 
 .cursive-font {

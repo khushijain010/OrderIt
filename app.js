@@ -7,6 +7,7 @@ import cookieParser from 'cookie-parser';
 dotenv.config();
 import { hashPswd, verifyPswd, generateToken, authenticateToken } from './utils/helpers.js';
 import jwt from 'jsonwebtoken';
+import { query, validationResult } from 'express-validator';
 
 const port = 8080;
 
@@ -102,6 +103,9 @@ app.post('/register' , async (req, res)=>{
     if (!username || !mobile_number || !email || !user_role || !password) {
         return res.status(400).json({ error: 'All fields are required' });
     }
+    if(mobile_number.length != 10){
+        return res.status(400).json({error: 'Invalid mobile number'})
+    }
     try {
         const hshPswd = await hashPswd(password);
         const query = 'INSERT INTO Users (username, mobile_number, email, user_role, password_hash) VALUES (?,?,?,?,?)'
@@ -111,17 +115,20 @@ app.post('/register' , async (req, res)=>{
     }
     catch (error) {
         console.error('Error during registration: ', error);
-        if (error.code === 'ER_DU   _ENTRY') {
+        if (error.code === 'ER_DUP_ENTRY') {
             return res.status(409).json({ error: 'User already exists' });
         }
         res.status(500).json({ error: 'Internal Server Error' });
     }
 });
 
-app.post('/api/register', async (req, res) => {
+app.post('/api/register',query() ,async (req, res) => {
     const { username, mobile_number, email, user_role, password } = req.body;
     if (!username || !mobile_number || !email || !user_role || !password) {
         return res.status(400).json({ error: 'All fields are required' });
+    }
+    if(mobile_number.length != 10){
+        return res.status(400).json({error: 'Invalid mobile number'})
     }
     try {
         const hshPswd = await hashPswd(password);
@@ -132,10 +139,12 @@ app.post('/api/register', async (req, res) => {
     }
     catch (error) {
         console.error('Error during registration: ', error);
-        if (error.code === 'ER_DU   _ENTRY') {
+        if (error.code === 'ER_DUP_ENTRY') {
             return res.status(409).json({ error: 'User already exists' });
         }
-        res.status(500).json({ error: 'Internal Server Error' });
+        else{
+            res.status(500).json({ error: 'Internal Server Error' });
+        }
     }
 });
 
@@ -162,11 +171,17 @@ app.post('/auth', async (req, res) => {
             return res.status(500).json({ error: 'Failed to generate token' });
         }
         res.cookie('token', token, {
+            maxAge: 60 * 60 * 1000,
             httpOnly: true,
             secure: false,
             sameSite: 'Lax'
         });
-        res.redirect('/home');
+        if(user[0].user_role === "admin"){
+            res.redirect('/admin')
+        }
+        else{
+            res.redirect('/home');
+        }
         
         console.log('User authenticated successfully:', user[0].username);;
     }
@@ -215,30 +230,84 @@ app.post('/api/auth', async (req, res) => {
     }
 })
 
-app.get('/home' , authenticateToken  , async (req, res) => {
+app.get('/admin' , authenticateToken , async(req , res)=>{
+    if(req.user.user_role === "admin"){
+        try{
+            res.render('admin.ejs' , {user:req.user});
+        }
+        catch (error) {
+            console.error("Error in :" , error.message);
+            res.status(500).send("Server Error!")
+        }
+    }
+    else{
+        res.status(401).send("Forbidden")
+    }
+});
+
+app.get('/home' , authenticateToken , query('search').isLength({min : 0 , max: 16 }).withMessage('Search must be Less than 16 characters') , async (req, res) => {
     if (!req.user) {
         return res.status(401).json({ error: 'Unauthorized' });
     }
     const query = 'SELECT user_role FROM Users WHERE email = ?';
     const user_roleArr = await runDBCommand(query , [req.user.email])
-    if(user_roleArr[0].user_role === 'chef'){
+    if(user_roleArr[0].user_role === 'chef' || user_roleArr[0].user_role === "admin"){
         const orders = await runDBCommand('SELECT * FROM Orders');
-        console.log(orders)
-        res.render('chef.ejs', {orders});
+        const payments = await runDBCommand('SELECT payment_status FROM Payments WHERE order_id IN (SELECT id FROM Orders)')
+        res.render('chef.ejs', {orders , payments});
     }
-    else if (user_roleArr[0].user_role === 'customer'){
+    else if (user_roleArr[0].user_role === 'customer'){ 
+        const result = validationResult(req)
+        // console.log(result.errors)
+        if(result.errors[0]){
+            res.send(result.errors[0].msg)
+        }
+        let searchedProducts = ''
+        let low = 0;
+        let high = 1e4;
+        let range = []
+        if(Object.keys(req.query).length){
+            if(req.query.price !== "all"){
+                range = req.query.price.split('-')
+                low = range[0];
+                high = range[1];
+            }
+            const query1 = 'SELECT * FROM Products WHERE product_name LIKE ? AND price BETWEEN ? AND ?';
+            searchedProducts = await runDBCommand(query1 , [`%${req.query.search}%` , low , high])
+        }
         const products = await runDBCommand('SELECT * FROM Products')
-        res.render('home.ejs', { user: req.user , products: products });
+        res.render('home.ejs', { user: req.user , products: products , query: req.query.search , range, searchedProducts});
     }
 });
 
-app.get('/users', async (req, res) => {
-    try {
-        const users = await runDBCommand('SELECT * FROM Users');
-        res.json(users);
-    } catch (error) {
-        console.error('Error fetching users:', error);
-        res.status(500).send('Internal Server Error');
+app.get('/users',authenticateToken ,async (req, res) => {
+    if(req.user.user_role === "admin"){
+        try {
+            const users = await runDBCommand('SELECT * FROM Users');
+            res.json(users);
+        } catch (error) {
+            console.error('Error fetching users:', error);
+            res.status(500).send('Internal Server Error');
+        }
+    }
+    else{
+        res.status(401).send("Forbidden")
+    }
+}
+);
+
+app.get('/users/:id',authenticateToken ,async (req, res) => {
+    if(req.user.user_role === "admin"){
+        try {
+            const users = await runDBCommand('SELECT * FROM Users WHERE id=?' , req.params.id);
+            res.json(users);
+        } catch (error) {
+            console.error('Error fetching users:', error);
+            res.status(500).send('Internal Server Error');
+        }
+    }
+    else{
+        res.status(401).send("Forbidden")
     }
 }
 );
@@ -308,11 +377,152 @@ app.get('/payment', authenticateToken , async (req , res) =>{
     try{
         const query = 'SELECT * FROM Payments WHERE user_id = ?'
         const payments = await runDBCommand(query , [req.user.id]);
-        console.log(payments)
+        // console.log(payments)
         res.render('payment.ejs' , {payments:payments});
     }
     catch (error) {
         console.log(error);
         res.status(500).send('Server error');
     }
+});
+
+app.get('/all-orders' , authenticateToken , async (req , res)=>{
+    if(req.user.user_role === "admin"){
+        try{
+            const orders = await runDBCommand('SELECT * FROM Orders');             
+            res.render('all_orders.ejs' , {orders});
+        }
+        catch (err) {
+            console.error(err);
+            res.status(500).send('Server error');
+        }
+    }
+    else{
+        res.status(401).send("Forbidden Access")
+    }
+});
+app.get('/all-payments' , authenticateToken , async (req , res)=>{
+    if(req.user.user_role === "admin"){
+        try{
+            const payments = await runDBCommand('SELECT * FROM Payments');
+            res.render("all_payments.ejs" , {payments});
+        }
+        catch (error) {
+            console.error(error);
+            res.status(500).send('Server error');
+        }
+    }
+    else{
+        res.status(401).send("Forbidden access");
+    }
+});
+
+app.post('/api/delete-order/:id' , authenticateToken , async (req , res)=>{
+    let id = -1;
+    if(req.user.user_role === "admin"){
+        id = req.params.id;
+        const query = 'DELETE FROM Orders WHERE id = ?';
+        await runDBCommand(query , id);
+        res.redirect('/all-orders');
+    }
+    if(req.user.user_role === "customer"){
+        const orders = await runDBCommand('SELECT id FROM Orders WHERE customer_id = ?', req.user.id);
+        if(orders.some(order => order.id == req.params.id)){
+            console.log('access')
+            id = req.params.id;
+            const query = 'DELETE FROM Orders WHERE id = ?';
+            await runDBCommand(query , id)
+            res.redirect('/orders') 
+        }
+        else{
+            res.status(401).send("User not allowed for this order!")
+        }
+    }       
+});
+
+app.post('/api/delete-payment/:id' , authenticateToken , async (req , res)=>{
+    let id = -1;
+    if(req.user.user_role == "admin"){
+        id = req.params.id;
+        const query = 'DELETE FROM Payments WHERE id = ?';
+        await runDBCommand(query , id);
+        res.redirect('/all-payments');
+    }
+});
+
+app.post('/api/order-done/:id' , async (req , res)=> {
+    const query = 'UPDATE Orders SET current_status = "delivered" WHERE id = ?';
+    await runDBCommand(query , [req.params.id]);
+    res.redirect('/home');
+});
+
+app.get('/categories', authenticateToken , async (req , res)=>{
+    try{
+        let products = '';
+        if(req.query.category){
+            if(req.query.category == "all"){
+                const query = 'SELECT * FROM Products'
+                products = await runDBCommand(query)
+            }
+                else{
+                const query = 'SELECT * FROM Products WHERE category = ?';
+                products = await runDBCommand(query , req.query.category);
+            }
+        }
+        const categories = await runDBCommand('SELECT DISTINCT category FROM Products');
+        res.render('categories.ejs' , {user : req.user , categories , products});
+    }
+    catch (error){
+        console.error(error);
+        res.status(500).send("Server error");
+    }
+});
+
+app.get('/add-food', authenticateToken , (req , res)=> {
+    if(req.user.user_role === "admin" || req.user.user_role === "chef"){
+        try{
+            res.render('add_food.ejs' , {user:req.user});
+        }
+        catch (error){
+            console.error(error.message);
+            res.status(500).send('Server Error')
+        }
+    }
+    else{
+        res.status(401).send('Forbidden Access')
+    }
+});
+
+app.post('/api/add-food' , authenticateToken , async (req , res)=>{
+        if(req.user.user_role === "admin" || req.user.user_role === "chef"){
+        try{
+            console.log(req.body)
+            const {name , price , category , image_url} = req.body;
+            if(!name || !price || !category){
+                return res.status(400).json({ error: 'All fields are required' });
+            }
+            if(name.length < 3 || name.length > 16){
+                return res.status(400).json({error : 'Name length should be between 3 and 16'})
+            }
+            const query = 'INSERT INTO Products (product_name , price , category , image_url) VALUES (?,?,?,?)'
+            await runDBCommand(query , [name , price , category , image_url]);
+            res.redirect('/add-food');  
+        }
+        catch (error){
+            console.error('Error during registration: ', error);
+            if (error.code === 'ER_DUP_ENTRY') {
+                return res.status(409).json({ error: 'User already exists' });
+            }
+            else{
+                res.status(500).json({ error: 'Internal Server Error' });
+                    }
+        }
+    }
+    else{
+        res.status(401).send('Forbidden Access')
+    }
+});
+
+app.get('/edit' , (req , res)=> {
+    res.render('edit.ejs');
 });
