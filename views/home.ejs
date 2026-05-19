@@ -13,6 +13,11 @@
         <div>Your one-stop solution for food delivery.</div>
         <div class="h2 fw-bold">MENU!</div>
     </div>
+    <% if (msg){ %>
+    <div class="alert alert-success text-center">
+    <%= msg %>
+    </div>
+    <% } %>
     <div class="search-bar text-center container">
         <form action="/home" class="d-flex flex-column align-items-center row-gap-2 mb-5">
             <input type="text" name="search" placeholder="Search for your product" class="w-50 border-3 input-color-2 form-control border-dark">
@@ -39,7 +44,7 @@
                 <div class="h4">Price: ₹<%= product.price %></div>
                 <div class="h4">Category: <%= product.category %></div>
             </div>
-            <div class="image w-100">
+            <div class="image w-100 min-height">
                 <img class="w-100 object-fit-cover" src='<%= product.image_url %>' alt="<%= product.product_name %> image">
             </div>
             <div class="form fw-bolder h5 d-flex flex-column row-gap-4 mt-3">
@@ -48,7 +53,7 @@
                 </form>
                 <form class="d-flex flex-wrap justify-content-center align-items-center gap-3" action="/add-to-cart/<%= product.id %>" method="POST">
                     <label for="quantity">Quantity:</label>
-                    <input name="quantity" class="form-control w-25 input-color border-dark border-2 fw-bolder" id="quantity" type="number" min="1" max="100" required>
+                    <input name="quantity" class="form-control w-25 min-width input-color border-dark border-2 fw-bolder" id="quantity" type="number" min="1" max="100" required>
                     <button type="submit" class="btn btn-warning w-50 fw-bolder border-dark">Add to Cart!</button>
                 </form>
             </div>
@@ -79,7 +84,7 @@
                 <div class="h4">Category: <%= product.category %></div>
             </div>
             <div class="image w-100">
-                <img class="w-100 object-fit-cover" src='<%= product.image_url %>' alt="<%= product.product_name %> image">
+                <img class="w-100 object-fit-cover min-height" src='<%= product.image_url %>' alt="<%= product.product_name %> image">
             </div>
             <div class="form fw-bolder h5 d-flex flex-column row-gap-4 mt-3">
                 <form class="text-center" action="/add-one-to-cart/<%= product.id %>" method="POST">
@@ -97,4 +102,12 @@
         <% } %>
     <% } %>
 </body>
+<script>
+    document.querySelector('form[action="/home"]').addEventListener('submit', function (e) {
+        const input = this.querySelector('input[name="search"]');
+        if (input) {
+            input.value = encodeURIComponent(input.value.trim());
+        }
+    });
+</script>
 </html>
