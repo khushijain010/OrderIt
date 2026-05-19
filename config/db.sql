@@ -30,10 +30,11 @@ CREATE TABLE Orders (
     FOREIGN KEY (customer_id) REFERENCES Users(id) ON DELETE CASCADE,
     FOREIGN KEY (chef_id) REFERENCES Users(id) ON DELETE SET NULL
 );  
-    
+
 CREATE TABLE OrderItems(
     id integer PRIMARY KEY AUTO_INCREMENT,
     order_id integer,
+    customer_id integer,
     product_id integer,
     quantity integer DEFAULT 1,
     FOREIGN KEY (order_id) REFERENCES Orders(id) ON DELETE CASCADE,
@@ -49,6 +50,10 @@ CREATE TABLE Payments (
     FOREIGN KEY (user_id) REFERENCES Users(id) ON DELETE CASCADE,
     FOREIGN KEY (order_id) REFERENCES Orders(id) ON DELETE CASCADE
 );  
+
+-- admin account
+-- password is "admin"
+INSERT INTO Users (username , mobile_number , email , user_role , password_hash) VALUES ('admin' , '1234512345' , 'admin@gmail.com' , 'admin' , '$2b$10$CXu.VPoykiOiBVfVMQ1Wm.qqHns7pAjc3QKAv4ZWEgRtfO/uhn9fK');
 
 -- demo products
 INSERT INTO Products (product_name , price , category , image_url) VALUES ('Pizza' , 399 , 'Fast Food' , '/demo_products/pizza.jpg');

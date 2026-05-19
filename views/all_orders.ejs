@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
-    <title>Home - FOODOOR</title>
+    <title>All Orders - FOODOOR</title>
 </head>
 <body class="black-gradient">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
@@ -13,9 +13,6 @@
             <div class="buttons d-flex gap-4">
                 <form action="/admin">
                     <button type="submit" class="btn btn-outline-success">Admin Panel</button>
-                </form>
-                <form action="/all-payments">
-                    <button type="submit" class="btn btn-outline-info">Payments</button>
                 </form>
                 <form action="/api/logout" method="POST">
                     <button type="submit" class="btn btn-outline-danger">Logout</button>
@@ -33,9 +30,18 @@
                     <div class="h4">Table Number : <%= order.table_number %></div>
                     <div class="h4">Instructions by Customer : "<%= order.instructions %>"</div>
                 </div>
-                <form action="/api/delete-order/<%= order.id %>" method="POST">
-                    <button type="submit" class="btn btn-outline-danger">Delete</button>
-                </form>
+                <div class="d-flex column-gap-4">
+                    <form action="/api/delete-order/<%= order.id %>" method="POST" class="d-flex column-gap-4">
+                        <button type="submit" class="btn btn-outline-danger">Delete</button>
+                    </form>
+                <% if(order.current_status === "pending"){ %>
+                    <form action="/gen-payment/<%= order.id %>" method="POST">
+                        <button type="submit" class="btn btn-outline-info">Accept the order and generate the bill!</button>
+                    </form>
+                <% } else { %>
+                    <a href="#" class="btn btn-outline-secondary">Accepted!</a>                   
+                <% } %>
+                </div>
             </div>
         <% }); %> 
     </div>
