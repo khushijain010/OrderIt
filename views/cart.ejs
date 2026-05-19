@@ -7,22 +7,15 @@
     <title>Cart - FOODOOR</title>
 </head>
 <body class="warm-gradient">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="#">FOODOOR</a>
-            <div class="buttons d-flex gap-4">
-                <form action="/home">
-                    <button type="submit" class="btn btn-outline-primary">Home</button>
-                </form>
-                <form action="/api/logout" method="POST">
-                    <button type="submit" class="btn btn-outline-danger">Logout</button>
-                </form>
-            </div>
-        </div>
-    </nav>
+    <%- include('partials/navbar') %>
     <div class="h1 fw-bolder text-center">
         Your Cart!
     </div>
+    <% if (msg){ %>
+    <div class="alert alert-success text-center">
+    <%= msg %>
+    </div>
+    <% } %>
     <div class="orderedItems container">
         <% for(let i=0; i< orderedItems.length; ++i){ %>
             <div class="card w-80 p-5 bg-secondary bg-opacity-10 blur-card">
